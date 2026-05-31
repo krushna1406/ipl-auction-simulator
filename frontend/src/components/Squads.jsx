@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getTeams, getTeamSquad } from '../api';
-import { Shield, ChevronDown, ChevronUp, DollarSign, Users, Award, X } from 'lucide-react';
+import { Users, ChevronRight, X, Shield } from 'lucide-react';
 
 const Squads = () => {
   const [teams, setTeams] = useState([]);
@@ -21,18 +21,14 @@ const Squads = () => {
     }
   };
 
-  useEffect(() => {
-    fetchTeamsData();
-  }, []);
+  useEffect(() => { fetchTeamsData(); }, []);
 
   const handleSelectTeam = async (team) => {
     if (selectedTeam && selectedTeam._id === team._id) {
-      // Close squad if clicked again
       setSelectedTeam(null);
       setSquadData([]);
       return;
     }
-    
     try {
       setLoadingSquad(true);
       setSelectedTeam(team);
@@ -45,188 +41,169 @@ const Squads = () => {
     }
   };
 
-  const closeSquadModal = () => {
-    setSelectedTeam(null);
-    setSquadData([]);
+  const roleEmoji = (role) => {
+    const map = { 'Batsman': '🏏', 'Bowler': '🎯', 'All-Rounder': '⭐', 'Wicketkeeper': '🧤' };
+    return map[role] || '🏏';
   };
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ipl-gold"></div>
-        <span className="ml-3 font-semibold text-slate-300">Loading Squads...</span>
+      <div className="flex flex-col justify-center items-center h-[65vh] gap-4">
+        <div className="relative w-12 h-12">
+          <div className="absolute inset-0 rounded-full border border-amber-500/20" style={{ animation: 'pulse-ring 1.8s ease-out infinite' }} />
+          <div className="absolute inset-2 rounded-full border-2 border-t-amber-400 border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+        </div>
+        <p className="text-sm text-slate-500 font-medium">Loading squads…</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      
-      {/* Page Header */}
-      <div className="mb-8 text-center md:text-left">
-        <h2 className="text-2xl font-black text-white tracking-tight flex items-center justify-center md:justify-start gap-2">
-          <Users className="w-6 h-6 text-ipl-gold" />
-          IPL Franchise Squads
+    <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-8 animate-fade-up">
+
+      {/* Header */}
+      <div className="mb-7">
+        <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.12)' }}>
+            <Users className="w-4 h-4 text-amber-400" />
+          </div>
+          Franchise Squads
         </h2>
-        <p className="text-slate-400 text-sm mt-1">
-          Monitor remaining budgets, squad sizes, and detailed player rosters across all 10 franchises.
+        <p className="text-slate-500 text-sm mt-1.5 ml-[42px]">
+          Tap any franchise to view their full roster and spending breakdown.
         </p>
       </div>
 
       {/* Teams Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 stagger-children mb-6">
         {teams.map((t) => {
           const totalSpent = Number((120.00 - t.remainingPurse).toFixed(2));
-          const isCurrentlySelected = selectedTeam?._id === t._id;
+          const spentPct = (totalSpent / 120.00) * 100;
+          const isSelected = selectedTeam?._id === t._id;
 
           return (
-            <div
+            <button
               key={t._id}
               onClick={() => handleSelectTeam(t)}
-              className={`bg-slate-900/60 border rounded-3xl p-5 hover:border-slate-700 hover:bg-slate-900 transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between h-48 shadow-lg group ${
-                isCurrentlySelected 
-                  ? 'border-yellow-400/70 shadow-yellow-500/5' 
-                  : 'border-slate-800/80'
+              className={`group relative rounded-xl p-4 text-left transition-all duration-300 cursor-pointer overflow-hidden ${
+                isSelected ? 'ring-1 ring-amber-500/30' : ''
               }`}
+              style={{
+                background: isSelected ? 'rgba(212,175,55,0.04)' : 'rgba(12, 21, 39, 0.5)',
+                border: isSelected ? '1px solid rgba(212,175,55,0.15)' : '1px solid rgba(255,255,255,0.04)',
+              }}
             >
-              {/* Top Accent Strip */}
-              <div 
-                className="absolute left-0 top-0 bottom-0 w-1.5" 
-                style={{ backgroundColor: t.primaryColor }}
-              />
+              {/* Left accent */}
+              <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl transition-opacity duration-300"
+                   style={{ backgroundColor: t.primaryColor, opacity: isSelected ? 1 : 0.5 }} />
 
-              {/* Franchise Details */}
-              <div className="flex justify-between items-start pl-1">
-                <div>
-                  <h3 className="font-extrabold text-lg text-white group-hover:text-yellow-300 transition duration-300 leading-tight">
-                    {t.name}
-                  </h3>
-                  <span className="text-[10px] text-slate-400 uppercase tracking-widest font-black block mt-0.5">
+              <div className="pl-2">
+                {/* Top row */}
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 className="font-bold text-[15px] text-white leading-tight group-hover:text-amber-200 transition-colors duration-200">{t.name}</h3>
+                    <span className="text-[10px] text-slate-500 font-medium tracking-wider">{t.code}</span>
+                  </div>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-bold text-white shrink-0 shadow-sm"
+                       style={{ background: `linear-gradient(135deg, ${t.primaryColor}, ${t.secondaryColor})` }}>
                     {t.code}
+                  </div>
+                </div>
+
+                {/* Budget bar */}
+                <div className="mb-3">
+                  <div className="flex justify-between text-[10px] font-medium text-slate-500 mb-1">
+                    <span>Spent: {totalSpent.toFixed(1)} Cr</span>
+                    <span>Left: {t.remainingPurse.toFixed(1)} Cr</span>
+                  </div>
+                  <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: 'rgba(6, 13, 30, 0.6)' }}>
+                    <div className="h-full rounded-full progress-animate" style={{ width: `${spentPct}%`, backgroundColor: t.primaryColor }} />
+                  </div>
+                </div>
+
+                {/* Bottom row */}
+                <div className="flex justify-between items-center pt-2" style={{ borderTop: '1px solid rgba(255,255,255,0.03)' }}>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    <strong className="text-white">{t.playersPurchased}</strong> players
+                  </span>
+                  <span className="text-[10px] text-slate-500 group-hover:text-amber-400/70 font-medium flex items-center gap-0.5 transition-colors duration-200">
+                    {isSelected ? 'Close' : 'View'} <ChevronRight className={`w-3 h-3 transition-transform duration-200 ${isSelected ? 'rotate-90' : ''}`} />
                   </span>
                 </div>
-                <div 
-                  className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-sm shadow-md"
-                  style={{ 
-                    backgroundImage: `linear-gradient(135deg, ${t.primaryColor} 0%, ${t.secondaryColor} 100%)` 
-                  }}
-                >
-                  {t.code}
-                </div>
               </div>
-
-              {/* Budget Progress Indicator */}
-              <div className="my-3 pl-1">
-                <div className="flex justify-between text-xs font-semibold mb-1 text-slate-400">
-                  <span>Spent: {totalSpent.toFixed(2)} Cr</span>
-                  <span>Purse: {t.remainingPurse.toFixed(2)} Cr</span>
-                </div>
-                <div className="w-full bg-slate-950/80 h-1.5 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full rounded-full transition-all duration-500" 
-                    style={{ 
-                      width: `${(totalSpent / 120.00) * 100}%`,
-                      backgroundColor: t.primaryColor 
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Roster & Interaction Info */}
-              <div className="flex justify-between items-center pt-2 pl-1 border-t border-slate-950">
-                <div className="flex items-center gap-1.5 text-slate-400">
-                  <Users className="w-4 h-4 text-slate-500" />
-                  <span className="text-xs">
-                    Roster Size: <strong className="text-white font-extrabold">{t.playersPurchased}</strong>
-                  </span>
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-widest text-slate-500 group-hover:text-slate-300 transition duration-300 flex items-center gap-1">
-                  View Squad
-                  {isCurrentlySelected ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </span>
-              </div>
-            </div>
+            </button>
           );
         })}
       </div>
 
-      {/* Expanded Squad Table (Renders when a team is clicked) */}
+      {/* Squad Detail Panel */}
       {selectedTeam && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden transition-all duration-300">
-          
-          {/* Modal Header */}
-          <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-800">
+        <div className="rounded-2xl p-5 animate-scale-in relative overflow-hidden"
+             style={{ background: 'rgba(12, 21, 39, 0.6)', border: '1px solid rgba(255,255,255,0.04)' }}>
+
+          {/* Subtle color tint from team */}
+          <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
+               style={{ background: `radial-gradient(ellipse at 30% 0%, ${selectedTeam.primaryColor}, transparent 60%)` }} />
+
+          {/* Header */}
+          <div className="relative z-10 flex justify-between items-center mb-5 pb-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
             <div className="flex items-center gap-3">
-              <div 
-                className="w-10 h-10 rounded-full flex items-center justify-center font-black text-white text-xs border border-slate-700 shadow"
-                style={{ backgroundColor: selectedTeam.primaryColor }}
-              >
+              <div className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white text-[10px] shadow"
+                   style={{ backgroundColor: selectedTeam.primaryColor }}>
                 {selectedTeam.code}
               </div>
               <div>
-                <h3 className="text-xl font-extrabold text-white leading-tight">
-                  {selectedTeam.name} Squad List
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Total Purchases: {selectedTeam.playersPurchased} players | Purse Left: {selectedTeam.remainingPurse.toFixed(2)} Cr
+                <h3 className="text-base font-bold text-white">{selectedTeam.name}</h3>
+                <p className="text-[11px] text-slate-500 font-medium">
+                  {selectedTeam.playersPurchased} acquired · {selectedTeam.remainingPurse.toFixed(2)} Cr remaining
                 </p>
               </div>
             </div>
-            <button 
-              onClick={closeSquadModal}
-              className="p-2 bg-slate-950/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white rounded-xl transition cursor-pointer"
+            <button
+              onClick={() => { setSelectedTeam(null); setSquadData([]); }}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Table Content */}
-          {loadingSquad ? (
-            <div className="py-12 flex justify-center items-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-ipl-gold"></div>
-            </div>
-          ) : squadData.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-500 font-extrabold text-xs uppercase tracking-wider">
-                    <th className="py-3 px-4">Player Name</th>
-                    <th className="py-3 px-4">Role</th>
-                    <th className="py-3 px-4">Nationality</th>
-                    <th className="py-3 px-4 text-right">Acquired Cost</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/50">
-                  {squadData.map((player) => (
-                    <tr key={player._id} className="hover:bg-slate-950/30 text-slate-300 font-medium text-sm transition">
-                      <td className="py-3.5 px-4 font-bold text-white">{player.name}</td>
-                      <td className="py-3.5 px-4">
-                        <span className="inline-block px-2.5 py-0.5 bg-slate-850 border border-slate-700/40 rounded-lg text-xs font-semibold">
-                          {player.role}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-400">{player.nationality}</td>
-                      <td className="py-3.5 px-4 text-right font-black text-yellow-400 neon-text-gold">
-                        {player.soldPrice.toFixed(2)} Cr
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="py-12 text-center text-slate-500 bg-slate-950/20 border border-dashed border-slate-800 rounded-2xl">
-              <Shield className="w-12 h-12 text-slate-700 mx-auto mb-3" />
-              <p className="font-semibold text-slate-400">Squad Roster is Empty</p>
-              <p className="text-xs text-slate-600 mt-1 max-w-[280px] mx-auto">
-                No players have been purchased by {selectedTeam.name} in this session yet. Go to the Auction Room to place bids.
-              </p>
-            </div>
-          )}
-
+          {/* Content */}
+          <div className="relative z-10">
+            {loadingSquad ? (
+              <div className="py-10 flex justify-center">
+                <div className="w-8 h-8 rounded-full border-2 border-t-amber-400 border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+              </div>
+            ) : squadData.length > 0 ? (
+              <div className="space-y-1.5 stagger-children">
+                {squadData.map((p) => (
+                  <div key={p._id}
+                       className="flex items-center justify-between rounded-lg px-3.5 py-2.5 table-row-hover"
+                       style={{ background: 'rgba(6, 13, 30, 0.3)', border: '1px solid rgba(255,255,255,0.02)' }}>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="text-lg">{roleEmoji(p.role)}</span>
+                      <div className="min-w-0">
+                        <span className="text-[13px] font-semibold text-white truncate block">{p.name}</span>
+                        <span className="text-[10px] text-slate-500 font-medium">{p.role} · {p.nationality}</span>
+                      </div>
+                    </div>
+                    <span className="text-[13px] font-bold text-amber-400 shrink-0 ml-3">
+                      ₹{p.soldPrice.toFixed(2)} Cr
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-14 text-center">
+                <Shield className="w-10 h-10 text-slate-800 mx-auto mb-3" />
+                <p className="text-sm text-slate-400 font-medium">Empty roster</p>
+                <p className="text-[11px] text-slate-600 mt-1 max-w-[240px] mx-auto">
+                  No players acquired yet. Head to the auction room to start bidding.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       )}
-
     </div>
   );
 };

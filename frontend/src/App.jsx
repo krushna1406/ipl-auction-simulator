@@ -12,32 +12,29 @@ function App() {
 
   const handleReset = async () => {
     const confirmReset = window.confirm(
-      'Are you sure you want to reset the IPL Auction? This will clear all bids, squads, and purchase histories, setting all 50+ players back to Available with full franchise budgets (120 Cr).'
+      'Reset the entire auction? All bids, squads, and purchase histories will be cleared. All 53 players will be set back to Available with full 120 Cr budgets.'
     );
     if (!confirmReset) return;
 
     try {
       await resetSimulation();
       setRefreshTrigger(prev => prev + 1);
-      // Force navigation back to the auction room on reset
       setActiveTab('auction');
     } catch (error) {
       console.error('Error resetting simulation:', error);
-      alert('Failed to reset the simulation. Check that the backend server is running.');
+      alert('Reset failed — check that the backend server is running.');
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-stadium-gradient">
-      
-      {/* Top Navigation */}
-      <Navbar 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
-        onReset={handleReset} 
+
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onReset={handleReset}
       />
 
-      {/* Main Container */}
       <main className="flex-grow">
         {activeTab === 'auction' && (
           <AuctionEngine refreshTrigger={refreshTrigger} />
@@ -53,11 +50,12 @@ function App() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="py-6 border-t border-slate-900 bg-slate-950/20 text-center text-xs text-slate-500 font-bold uppercase tracking-widest mt-8">
-        IPL Auction Simulator © 2026 • Built with MERN Stack
+      <footer className="py-5 text-center mt-auto"
+              style={{ borderTop: '1px solid rgba(255,255,255,0.03)' }}>
+        <p className="text-[11px] text-slate-600 font-medium">
+          IPL Auction Simulator · Built with React, Node.js & MongoDB
+        </p>
       </footer>
-
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getUnsoldPlayers } from '../api';
-import { HelpCircle, Archive, Globe, Tag } from 'lucide-react';
+import { Archive, Globe, RefreshCw } from 'lucide-react';
 
 const UnsoldPlayers = () => {
   const [unsoldList, setUnsoldList] = useState([]);
@@ -18,80 +18,111 @@ const UnsoldPlayers = () => {
     }
   };
 
-  useEffect(() => {
-    fetchUnsold();
-  }, []);
+  useEffect(() => { fetchUnsold(); }, []);
+
+  const roleEmoji = (role) => {
+    const map = { 'Batsman': '🏏', 'Bowler': '🎯', 'All-Rounder': '⭐', 'Wicketkeeper': '🧤' };
+    return map[role] || '🏏';
+  };
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ipl-gold"></div>
-        <span className="ml-3 font-semibold text-slate-300">Loading Unsold Catalog...</span>
+      <div className="flex flex-col justify-center items-center h-[65vh] gap-4">
+        <div className="relative w-12 h-12">
+          <div className="absolute inset-0 rounded-full border border-amber-500/20" style={{ animation: 'pulse-ring 1.8s ease-out infinite' }} />
+          <div className="absolute inset-2 rounded-full border-2 border-t-amber-400 border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+        </div>
+        <p className="text-sm text-slate-500 font-medium">Loading unsold register…</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      
+    <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-8 animate-fade-up">
+
       {/* Header */}
-      <div className="mb-8 text-center md:text-left">
-        <h2 className="text-2xl font-black text-white tracking-tight flex items-center justify-center md:justify-start gap-2">
-          <Archive className="w-6 h-6 text-ipl-gold" />
-          Unsold Players Register
-        </h2>
-        <p className="text-slate-400 text-sm mt-1">
-          Catalog of players who received no bids during their auction session. These players can be re-entered into subsequent pools.
-        </p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-7">
+        <div>
+          <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.12)' }}>
+              <Archive className="w-4 h-4 text-amber-400" />
+            </div>
+            Unsold Players
+          </h2>
+          <p className="text-slate-500 text-sm mt-1.5 ml-[42px]">
+            Players who went unsold during their session. Eligible for re-auction in future rounds.
+          </p>
+        </div>
+        <button
+          onClick={fetchUnsold}
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[12px] font-medium text-slate-400 hover:text-white transition cursor-pointer"
+          style={{ border: '1px solid rgba(255,255,255,0.06)', background: 'rgba(12, 21, 39, 0.5)' }}
+        >
+          <RefreshCw className="w-3 h-3" />
+          Refresh
+        </button>
       </div>
 
-      {/* Roster Listing */}
+      {/* Content */}
       {unsoldList.length > 0 ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-500 font-extrabold text-xs uppercase tracking-wider">
-                  <th className="py-3 px-4">Player Name</th>
-                  <th className="py-3 px-4">Role Type</th>
-                  <th className="py-3 px-4">Nationality</th>
-                  <th className="py-3 px-4 text-right">Base Price (Cr)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/50">
-                {unsoldList.map((player) => (
-                  <tr key={player._id} className="hover:bg-slate-950/30 text-slate-300 font-medium text-sm transition">
-                    <td className="py-3.5 px-4 font-bold text-white">{player.name}</td>
-                    <td className="py-3.5 px-4">
-                      <span className="inline-block px-2.5 py-0.5 bg-slate-850 border border-slate-700/40 rounded-lg text-xs font-semibold">
-                        {player.role}
+        <div className="rounded-xl overflow-hidden"
+             style={{ background: 'rgba(12, 21, 39, 0.5)', border: '1px solid rgba(255,255,255,0.04)' }}>
+
+          {/* Count badge */}
+          <div className="px-5 py-3 flex items-center justify-between"
+               style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+            <span className="text-[11px] text-slate-500 font-medium">
+              Showing <strong className="text-white">{unsoldList.length}</strong> unsold players
+            </span>
+            <div className="flex gap-4 text-[10px] text-slate-600 font-medium">
+              <span>{unsoldList.filter(p => p.nationality === 'Indian').length} Indian</span>
+              <span>{unsoldList.filter(p => p.nationality === 'Overseas').length} Overseas</span>
+            </div>
+          </div>
+
+          {/* Player list */}
+          <div className="divide-y divide-white/[0.03]">
+            {unsoldList.map((player, i) => (
+              <div key={player._id}
+                   className="flex items-center justify-between px-5 py-3 table-row-hover"
+                   style={{ animation: `fade-up 0.4s cubic-bezier(0.22,1,0.36,1) ${i * 30}ms both` }}>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="text-lg shrink-0">{roleEmoji(player.role)}</span>
+                  <div className="min-w-0">
+                    <span className="text-[13px] font-semibold text-white block truncate">{player.name}</span>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="text-[10px] text-slate-500 font-medium">{player.role}</span>
+                      <span className="text-slate-700">·</span>
+                      <span className={`text-[10px] font-medium flex items-center gap-1 ${
+                        player.nationality === 'Indian' ? 'text-orange-400/70' : 'text-sky-400/70'
+                      }`}>
+                        <Globe className="w-2.5 h-2.5" />
+                        {player.nationality}
                       </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-400 flex items-center gap-1.5 mt-1 border-0">
-                      <Globe className="w-3.5 h-3.5 text-slate-500" />
-                      {player.nationality}
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-black text-slate-200">
-                      {player.basePrice.toFixed(2)} Cr
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 ml-3">
+                  <span className="text-[12px] font-bold text-slate-300">₹{player.basePrice.toFixed(2)} Cr</span>
+                  <span className="text-[9px] text-slate-600 font-medium block">base price</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       ) : (
-        <div className="py-20 text-center text-slate-500 bg-slate-900/40 border border-slate-800 rounded-3xl shadow-xl flex flex-col justify-center items-center">
-          <div className="bg-slate-950/60 p-4 border border-slate-850 rounded-full w-fit mb-4">
-            <Archive className="w-10 h-10 text-slate-655" />
+        <div className="rounded-xl py-20 text-center"
+             style={{ background: 'rgba(12, 21, 39, 0.4)', border: '1px solid rgba(255,255,255,0.04)' }}>
+          <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4"
+               style={{ background: 'rgba(6, 13, 30, 0.6)', border: '1px solid rgba(255,255,255,0.04)' }}>
+            <Archive className="w-6 h-6 text-slate-700" />
           </div>
-          <p className="font-semibold text-slate-400 text-lg">No Unsold Players</p>
-          <p className="text-xs text-slate-600 mt-1 max-w-[320px] mx-auto leading-relaxed">
-            All players presented in the auction room so far have been successfully acquired by franchises.
+          <p className="text-sm text-slate-400 font-medium">No unsold players</p>
+          <p className="text-[11px] text-slate-600 mt-1.5 max-w-[280px] mx-auto leading-relaxed">
+            Every player presented so far has been successfully acquired by a franchise.
           </p>
         </div>
       )}
-
     </div>
   );
 };
