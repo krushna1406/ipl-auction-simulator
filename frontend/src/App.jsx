@@ -51,8 +51,8 @@ function App() {
       </main>
 
       <footer className="py-5 text-center mt-auto"
-              style={{ borderTop: '1px solid rgba(255,255,255,0.03)' }}>
-        <p className="text-[11px] text-slate-600 font-medium">
+              style={{ borderTop: '1px solid rgba(0,0,0,0.04)' }}>
+        <p className="text-[11px] text-slate-400 font-medium">
           IPL Auction Simulator · Built with React, Node.js & MongoDB
         </p>
       </footer>

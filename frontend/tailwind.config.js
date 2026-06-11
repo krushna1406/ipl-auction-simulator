@@ -8,12 +8,12 @@ export default {
     extend: {
       colors: {
         ipl: {
-          blue: '#004B87',
-          gold: '#D4AF37',
-          darkBlue: '#050a18',
-          navy: '#0a192f',
-          cardNavy: '#0f2744',
-          accentGold: '#ffd700',
+          blue: '#1e40af',
+          gold: '#b45309',
+          darkBlue: '#f8fafc',
+          navy: '#f1f5f9',
+          cardNavy: '#ffffff',
+          accentGold: '#d97706',
         }
       },
       animation: {
